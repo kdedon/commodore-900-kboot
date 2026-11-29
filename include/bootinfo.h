@@ -184,7 +184,10 @@ struct	bootinfo {
 /*
  * The length of one version's block, 0 if this side does not know the version.
  * A reader decides from it whether a field is THERE, never from the number.
+ * Static, so every .c including this file gets a copy: one that does not
+ * call bilen() defines BI_NOBILEN first, and bisum() likewise BI_NOBISUM.
  */
+#ifndef	BI_NOBILEN
 static unsigned short
 bilen(v) unsigned v;
 {
@@ -198,12 +201,14 @@ bilen(v) unsigned v;
 		return ((unsigned short)BI_LEN5);
 	return (0);
 }
+#endif
 
 /*
  * The checksum: the 16-bit words of the first bi_len bytes must sum to zero.
  * It covers the HANDOFF, not the image, and lives here so kboot and the kernel
  * cannot compute it differently.  Static: one .c of each program includes it.
  */
+#ifndef	BI_NOBISUM
 static unsigned short
 bisum(bp) register struct bootinfo *bp;
 {
@@ -217,5 +222,6 @@ bisum(bp) register struct bootinfo *bp;
 		s += *w++;
 	return (s);
 }
+#endif
 
 #endif	/* __SYS_BOOTINFO_H__ */
