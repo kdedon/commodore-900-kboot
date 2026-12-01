@@ -31,8 +31,10 @@ C900_CC_WHY :=
 # where they are.  The value goes back in through the resolver's own VARIABLE,
 # which is the only channel find mode reads; a positional argument is ignored
 # there, and passing one gets you the sibling search's answer instead of yours.
+# `override' because a value on make's command line would otherwise win over
+# this assignment and skip the resolver as well.
 ifeq ($(COMPILER),cross)
-  C900_TOOLCHAIN := $(shell C900_TOOLCHAIN='$(C900_TOOLCHAIN)' $(C900_DEPS) toolchain)
+  override C900_TOOLCHAIN := $(shell C900_TOOLCHAIN='$(C900_TOOLCHAIN)' $(C900_DEPS) toolchain)
   ifeq (,$(C900_TOOLCHAIN))
     C900_CC_WHY := no Z8001 cross toolchain (set C900_TOOLCHAIN, or run `sh tools/toolchain.sh' for the paths tried, or `make deps DEP=toolchain')
   else
